@@ -1,7 +1,28 @@
 {
- "FECHA": "noviembre de 2026",
+ "FECHA": "diciembre de 2026",
  "PRECIOS": {
-  "Cebolla blanca": 58
+  "Cebolla blanca": 58,
+  "Cebolla morada": 50,
+  "Jitomate": 35,
+  "Tomate verde": 48,
+  "Chile poblano": 63,
+  "Guayaba": 48,
+  "Granada": 80,
+  "Pierna de cerdo": 107,
+  "Lomo de cerdo": 89,
+  "Carne molida de cerdo": 107,
+  "Chorizo": 161,
+  "Chambarete": 145,
+  "Carne molida de res": 199,
+  "Arrachera": 285,
+  "Machaca": 425,
+  "Pechuga de pollo": 100,
+  "Muslo con pierna de pollo": 33,
+  "Pavo": 113,
+  "Huevo": 3.3,
+  "Filete de res": 590,
+  "Pecho de res": 209,
+  "Espinazo de cerdo": 40
  },
  "PRECIOS_TIENDA": {}
 }
