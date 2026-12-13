@@ -58,10 +58,16 @@ const AL=["pollo","res","cerdo","pescado","verduras","huevo","frijol","arroz","m
  for(const a of AL){const g=sug.filter(d=>d.al.includes(a));log("   "+a.padEnd(9)+String(g.length).padStart(3)+"  "+[1,2,3].map(v=>g.filter(d=>d.niv===v).length).join("/")+"  ·  "+MO.map(m=>g.filter(d=>d.mo.includes(m)).length).join("/"))}
  log("con pasos pero sin clasificar (no se sugieren):",BASE.RECETAS.filter(d=>d.s&&d.s.length&&!d.niv).map(d=>d.n));
 }
+// Recetas de Ripert que no se han revisado a mano (sin pasos): se marcan con «sr» para que la app las ofrezca al final y lo diga,
+// y se les quita lo que claramente no es un ingrediente (frases que se colaron al leer el libro)
+{const con=new Set(BASE.PRECIOS.map(p=>p[0].toLowerCase()));let n=0;
+ for(const d of BASE.RECETAS){if(d.f!=="ripert"||(d.s&&d.s.length))continue;d.sr=1;n++;d.i=d.i.filter(([x])=>con.has(x.toLowerCase())||x.split(/\s+/).length<5);
+  d.r=((d.r||"")+" La lista de ingredientes se tomó del libro de forma automática y no se ha revisado: puede traer ingredientes de más o de menos, y no incluye los pasos.").trim()}
+ log("recetas de Ripert sin revisar (se ofrecen al final):",n)}
 // Coerción de unidades al precio
 const PESO={"Laurel":0.3,"Queso de cabra":100,"Frijol":1,"Perejil":50,"Cilantro":50,"Hierbabuena":50,"Albahaca":50,"Romero":30,"Tomillo":30,"Lechuga romana":400,"Espinaca":250,"Rábano":15,"Elote":150,"Baguette":250,"Flor de calabaza":80,"Epazote":50,"Salvia fresca":40,"Cebolla cambray":15,"Zacate limón":40,"Piña":1200,"Coco":600,"Huevo":50,"Vaina de vainilla":3,"Limón":60,"Té (caja)":50};
 for(const d of BASE.RECETAS)d.i=d.i.map(([n,q,u])=>{const p=BASE.PRECIOS.find(p=>p[0].toLowerCase()==n.toLowerCase());if(!p)return[n,q,u];const por={g:"kg",kg:"kg",ml:"L",L:"L",pza:"pza"}[u];if(p[2]===por)return[n,q,u];const w=PESO[n]||50;
-  if(p[2]==="kg"&&u==="ml")return[n,q,"g"];if(p[2]==="L"&&u==="g")return[n,q,"ml"];if(p[2]==="kg"&&u==="pza")return[n,+(q*w).toFixed(2),"g"];if(p[2]==="pza"&&(u==="g"||u==="ml"))return[n,+(q/w).toFixed(2),"pza"];if(p[2]==="L"&&u==="pza")return[n,+(q*w).toFixed(2),"ml"];return[n,q,u]});
+  if(p[2]==="kg"&&u==="ml")return[n,q,"g"];if(p[2]==="L"&&u==="g")return[n,q,"ml"];if(p[2]==="kg"&&u==="pza")return[n,+(q*w).toFixed(4),"g"];if(p[2]==="pza"&&(u==="g"||u==="ml"))return[n,+(q/w).toFixed(4),"pza"];if(p[2]==="L"&&u==="pza")return[n,+(q*w).toFixed(4),"ml"];return[n,q,u]});
 // «Lleva: …» para las tarjetas de ideas (libro/lleva.js): se calcula con las unidades ya ajustadas
 {const lleva=require("./libro/lleva.js");for(const d of BASE.RECETAS){if(!d.niv)continue;d.ll=d.ll||lleva(d,PESO);if(!d.ll)throw new Error("Sin «Lleva» para "+d.n)}}
 // Consejos de Cocinología para todas las recetas
