@@ -122,7 +122,7 @@ module.exports={
 "Chongos zamoranos":"3|150|postres|c,n",
 // Bebidas
 "Agua de jamaica":"1|20|bebidas|c",
-"Agua de horchata":"1|20|bebidas|c",
+"Agua de horchata":"1|80|bebidas|c",
 "Agua de guayaba":"1|10|bebidas|c",
 "Café de olla":"1|15|bebidas|d,n",
 "Ponche navideño":"2|60|bebidas,postres|n",

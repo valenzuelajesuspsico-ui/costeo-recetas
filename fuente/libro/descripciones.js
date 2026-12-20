@@ -60,7 +60,7 @@ module.exports={
 "Pasta choux (profiteroles)":"Masa cocida en la estufa y después horneada, que se infla y queda hueca por dentro, lista para rellenar con crema. Es la base de profiteroles y éclairs.",
 // Bebidas
 "Agua de jamaica":"Agua fresca de flor de jamaica hervida, endulzada y servida con hielo. De color rojo intenso y sabor ácido y refrescante.",
-"Agua de horchata":"Agua fresca de arroz remojado y licuado con canela, endulzada y con un poco de leche y vainilla. Se sirve muy fría.",
+"Agua de horchata":"Agua fresca de arroz remojado y molido con canela, colada, endulzada y perfumada con vainilla. Sin leche y ligera, como la de las fondas; a cada persona le tocan unos tres vasos. Se sirve muy fría.",
 "Agua de guayaba":"Agua fresca de guayaba licuada y colada, endulzada y servida con hielo. Muy aromática.",
 "Café de olla":"Café hervido en olla con piloncillo y canela, colado y servido bien caliente.",
 "Ponche navideño":"Bebida caliente de frutas (tejocote, guayaba, manzana, caña y ciruela pasa) hervidas con jamaica, tamarindo, piloncillo y canela.",
