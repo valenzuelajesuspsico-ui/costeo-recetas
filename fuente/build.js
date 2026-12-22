@@ -58,12 +58,9 @@ const AL=["pollo","res","cerdo","pescado","verduras","huevo","frijol","arroz","m
  for(const a of AL){const g=sug.filter(d=>d.al.includes(a));log("   "+a.padEnd(9)+String(g.length).padStart(3)+"  "+[1,2,3].map(v=>g.filter(d=>d.niv===v).length).join("/")+"  ·  "+MO.map(m=>g.filter(d=>d.mo.includes(m)).length).join("/"))}
  log("con pasos pero sin clasificar (no se sugieren):",BASE.RECETAS.filter(d=>d.s&&d.s.length&&!d.niv).map(d=>d.n));
 }
-// Recetas de Ripert que no se han revisado a mano (sin pasos): se marcan con «sr» para que la app las ofrezca al final y lo diga,
-// y se les quita lo que claramente no es un ingrediente (frases que se colaron al leer el libro)
-{const con=new Set(BASE.PRECIOS.map(p=>p[0].toLowerCase()));let n=0;
- for(const d of BASE.RECETAS){if(d.f!=="ripert"||(d.s&&d.s.length))continue;d.sr=1;n++;d.i=d.i.filter(([x])=>con.has(x.toLowerCase())||x.split(/\s+/).length<5);
-  d.r=((d.r||"")+" La lista de ingredientes se tomó del libro de forma automática y no se ha revisado: puede traer ingredientes de más o de menos, y no incluye los pasos.").trim()}
- log("recetas de Ripert sin revisar (se ofrecen al final):",n)}
+// Las recetas de Ripert que no se han revisado a mano (sin pasos) no van en la app: una lista sin pasos y sin revisar confunde.
+// Los datos siguen en libro/veg_recetas.json para revisarlas después.
+{const antes=BASE.RECETAS.length;BASE.RECETAS=BASE.RECETAS.filter(d=>!(d.f==="ripert"&&!(d.s&&d.s.length)));log("recetas de Ripert sin revisar (no se incluyen):",antes-BASE.RECETAS.length)}
 // Coerción de unidades al precio
 const PESO={"Laurel":0.3,"Queso de cabra":100,"Frijol":1,"Perejil":50,"Cilantro":50,"Hierbabuena":50,"Albahaca":50,"Romero":30,"Tomillo":30,"Lechuga romana":400,"Espinaca":250,"Rábano":15,"Elote":150,"Baguette":250,"Flor de calabaza":80,"Epazote":50,"Salvia fresca":40,"Cebolla cambray":15,"Zacate limón":40,"Piña":1200,"Coco":600,"Huevo":50,"Vaina de vainilla":3,"Limón":60,"Té (caja)":50};
 for(const d of BASE.RECETAS)d.i=d.i.map(([n,q,u])=>{const p=BASE.PRECIOS.find(p=>p[0].toLowerCase()==n.toLowerCase());if(!p)return[n,q,u];const por={g:"kg",kg:"kg",ml:"L",L:"L",pza:"pza"}[u];if(p[2]===por)return[n,q,u];const w=PESO[n]||50;
@@ -104,8 +101,8 @@ log("sin precio:",Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,40));log("
 const ids=["01","02","03","04","05","06","07","08"];
 const recetas=ids.map(k=>{const d=JSON.parse(fs.readFileSync(AQUI("seed/tym-"+k+".json"),"utf8"));d.id="tym-"+k;d.ingredientes=d.ingredientes.map(r=>({nombre:r.nombre,cantidad:r.cantidad,unidad:r.unidad,precio:r.precio,precioPor:r.precioPor,fuente:"recetario",tienda:"",dir:""}));return d});
 const J=o=>JSON.stringify(o).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
-let html=fs.readFileSync(AQUI("plantilla.html"),"utf8").replace("__BASE__",()=>J(BASE)).replace("__SEED__",()=>J(recetas)).replace("__LOGO__",()=>fs.readFileSync(AQUI("logo/logo.b64"),"utf8").trim());
-if(/__BASE__|__SEED__|__LOGO__/.test(html))throw new Error("Quedó un marcador sin reemplazar en la plantilla");
+let html=fs.readFileSync(AQUI("plantilla.html"),"utf8").replace("/*__FUENTES__*/",()=>fs.readFileSync(AQUI("fuentes.css"),"utf8").trim()).replace("__BASE__",()=>J(BASE)).replace("__SEED__",()=>J(recetas)).replace("__LOGO__",()=>fs.readFileSync(AQUI("logo/logo.b64"),"utf8").trim());
+if(/__BASE__|__SEED__|__LOGO__|__FUENTES__/.test(html))throw new Error("Quedó un marcador sin reemplazar en la plantilla");
 fs.writeFileSync(AQUI("../index.html"),html);
 // Service worker: su versión cambia sola cuando cambia la app
 const ver=crypto.createHash("sha1").update(html).digest("hex").slice(0,10);

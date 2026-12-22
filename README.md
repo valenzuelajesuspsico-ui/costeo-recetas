@@ -18,16 +18,19 @@ App: https://valenzuelajesuspsico-ui.github.io/costeo-recetas/
     - `libro/clasif.js`: nivel, tiempo, tipo de alimento y momento del día de cada receta, para «¿Qué cocinar hoy?». Solo se sugieren las recetas clasificadas.
     - `libro/descripciones.js`: descripciones que explican de qué trata cada platillo.
     - `libro/lleva.js`: calcula la línea «Lleva: …» de cada tarjeta de ideas (los ingredientes que mejor describen el platillo).
-    - Las recetas de Ripert que no se han revisado a mano (sin pasos) quedan marcadas por `build.js` con `sr`: la app las ofrece al final y avisa que solo traen ingredientes.
+    - Las recetas de Ripert que no se han revisado a mano (sin pasos) no se incluyen en la app (`build.js` las quita); los datos siguen en `libro/`.
   - `precios.json`: precios actualizados cada semana (mandan sobre los precios base).
-  - `logo/`: logo que aparece en la hoja compartida.
+  - `logo/`: logo que aparece en el encabezado y en la hoja compartida.
+  - `fuentes.css`: tipografías Dancing Script (títulos) y Nunito (texto), licencia OFL, guardadas dentro de la app para que se vean sin internet.
   - `respaldo/index.html`: portada de la copia de respaldo.
   - `build.js`: une todo y escribe `index.html` y `sw.js`.
 
 ## Cómo está pensada para usarse
 
 - Al elegir una receta los precios se ponen solos (tienda elegida; los precios que la persona corrigió mandan). No hay que tocar ningún botón de «estimar».
-- Al escribir el platillo salen las opciones sin tocar nada; la biblioteca completa va plegada.
+- El inicio empieza por el buscador. Tolera errores de dedo y, si la receta no existe, lo dice y ofrece pedirla o escribirla pegando o dictando la lista. Lo parecido se muestra aparte y marcado como distinto.
+- Primero se cocina y después se costea: al abrir una receta salen ingredientes y pasos, con «Cocinar paso a paso» (un paso por pantalla) y los botones «¿Cuánto cuesta?» y «Lista de compras».
+- En «Costear para un evento», al escribir el platillo salen las opciones sin tocar nada; la biblioteca completa va plegada.
 - Abrir una idea de «¿Qué cocinar hoy?» lleva a la receta: «Necesitas» (con medidas de cocina aproximadas: piezas, cucharadas, tazas, manojos) y los pasos en la misma pantalla.
 - Lo secundario (comparar tienda, recalcular, escalar, compartir, imprimir) está en «Más opciones» y «Compartir o imprimir».
 - Las tablas de medidas de cocina (`PZA_G`, `CUCH_G`, `MANOJO`) están en `plantilla.html`; son aproximaciones y siempre se muestra debajo la cantidad exacta.
