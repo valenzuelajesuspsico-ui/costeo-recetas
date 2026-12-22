@@ -386,6 +386,9 @@ body.sining #barra .tt{visibility:hidden}
 .lrec-i{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;min-height:60px}
 .lrec-i b{font-family:var(--display);font-size:22px;line-height:1.2;overflow-wrap:anywhere}
 .lrec-i span{grid-column:1;font-size:13px;color:var(--muted)}
+.lrec .secc{font-family:var(--display);font-size:24px;margin:12px 0 0}
+.lrec .secc:first-child{margin-top:0}
+.sale{font-weight:700;margin:0 0 8px}
 .lrec-i i{grid-column:2;grid-row:1/3;font-style:normal;font-weight:700;font-size:14px;color:var(--accent);white-space:nowrap}
 .no-tengo{background:var(--cream);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .no-tengo>b{font-size:20px;line-height:1.35}
@@ -652,8 +655,9 @@ body.cocinando{overflow:hidden}
       <button class="btn quiet" type="button" id="necVolver" hidden style="margin:0 0 8px;padding-left:0;color:var(--accent)">‹ Volver a las ideas</button>
       <div id="necesitas" hidden>
         <div class="nec-h"><h3>Necesitas</h3>
-          <div class="hoy-casa"><span>para</span><button class="btn" type="button" id="necMenos" aria-label="Una persona menos">−</button><b id="necN">4</b><button class="btn" type="button" id="necMas" aria-label="Una persona más">+</button><span id="necT">personas</span></div>
+          <div class="hoy-casa"><span>para</span><button class="btn" type="button" id="necMenos" aria-label="Menos">−</button><b id="necN">4</b><button class="btn" type="button" id="necMas" aria-label="Más">+</button><span id="necT">personas</span></div>
         </div>
+        <p class="sale" id="necSale" hidden></p>
         <ul class="nec" id="necLista"></ul>
         <p class="note" style="margin-top:6px">Piezas, cucharadas y tazas son aproximadas (cuchara de 15 ml, taza de 250 ml); debajo va la cantidad exacta.</p>
         <div class="actions"><button class="btn" type="button" id="necCompras">Lista de compras</button></div>
@@ -698,7 +702,7 @@ body.cocinando{overflow:hidden}
         <div class="tot"><span class="lbl">Ingredientes</span><span class="val" id="tSub">$0.00</span></div>
         <div class="tot"><span class="lbl">Extra por imprevistos <input id="imprev" type="number" inputmode="numeric" min="0" max="100" step="1" value="10" style="width:64px;display:inline-block;padding:2px 6px;min-height:30px"> %</span><span class="val" id="tImp">$0.00</span></div>
         <div class="tot big"><span class="lbl">Total</span><span class="val" id="tTot">$0.00</span></div>
-        <div class="tot"><span class="lbl">Por persona</span><span class="val" id="tPor">$0.00</span></div>
+        <div class="tot"><span class="lbl" id="lblPor">Por persona</span><span class="val" id="tPor">$0.00</span></div>
       </div>
       <p id="cmpTot" class="cmp" hidden></p>
       <p class="note" id="costoPara" style="margin-top:10px;font-size:14px"></p>
@@ -957,14 +961,15 @@ function renderTabla(){
 function renderTotales(){
   let sub=0;for(const r of actual.ingredientes){const c=costo(r);if(c!==null&&!Number.isNaN(c))sub+=c}
   const imp=sub*(actual.imprevistos||0)/100,tot=sub+imp,n=actual.porciones||1;
-  $("tSub").textContent=mxn(sub);$("tImp").textContent=mxn(imp);$("tTot").textContent=mxn(tot);$("tPor").textContent=mxn(tot/n);pintarComparativa(tot);
+  $("tSub").textContent=mxn(sub);$("tImp").textContent=mxn(imp);$("tTot").textContent=mxn(tot);$("tPor").textContent=mxn(tot/n);$("lblPor").textContent="Por "+unidadPers(1);pintarComparativa(tot);
 }
 let deHoy=null; // título de la receta que se abrió desde «¿Qué cocinar hoy?»
 function pintarNecesitas(){
   const box=$("necesitas"),ul=$("necLista"),fs=actual.ingredientes.filter(r=>r.nombre.trim());
   {const v=!!(deHoy&&deHoy===actual.titulo&&!actual.id);$("necVolver").hidden=!v;if(v)$("necVolver").textContent=hoy.vista==="menu"?"‹ Volver al menú de la semana":"‹ Volver a las ideas"}
   box.hidden=!fs.length;ul.textContent="";if(!fs.length)return;
-  const n=actual.porciones||1;$("necN").textContent=n;$("necT").textContent=n===1?"persona":"personas";
+  const n=actual.porciones||1;$("necN").textContent=n;$("necT").textContent=unidadPers(n);
+  {const b=baseDe(actual.titulo),e=$("necSale");e.hidden=!b;e.textContent=b?(b.rinde.t||"Sale aprox.")+" "+cuantoSale(b.rinde,n):""}
   for(const r of fs){
     const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");a.className="nn";a.textContent=r.nombre.trim();b.className="nq";
     const base=cantReceta(r.cantidad,r.unidad),m=medidaCocina(r.nombre,r.cantidad,r.unidad);
@@ -1722,7 +1727,7 @@ function hoyEmpezar(modo,clave){
 // No cambia los comensales ni el tipo de porción que se recuerdan para el costeo de eventos.
 // Abre una receta de la biblioteca para cocinarla: para los comensales de casa y con porción completa, ya con precios
 function abrirReceta(d){return conPermiso().then(ok=>{if(!ok)return false;
-  actual=vacia();actual.porciones=hoyCasa();actual.tipo="completa";dirty=false;editada=false;limpiarBib();renderForm();renderLista();
+  actual=vacia();actual.porciones=d.rinde?4:hoyCasa();actual.tipo="completa";dirty=false;editada=false;limpiarBib();renderForm();renderLista();
   deHoy=null;cargarDesdeBiblioteca(d,true);
   // Primero la receta (lo que se necesita y los pasos); el costo queda a un botón
   if(esTel())ir("preparacion");else $("pasosCard").scrollIntoView({behavior:"smooth",block:"start"});return true;
@@ -1971,20 +1976,27 @@ $("q").addEventListener("input",()=>{clearTimeout(tQ);if(!$("q").value.trim()){p
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("q").blur();buscarYa()}});
 
 /* ---------- grupos ---------- */
-const esBase=d=>/^(salsa |pico de gallo|crema batida|caramelo y salsa|vinagreta|mayonesa|fondo |masa |recado )/i.test(d.n);
-const GRUPOS=[["Platos fuertes",d=>d.t==="Plato fuerte"],["Sopas",d=>d.t==="Sopa"],["Entradas",d=>d.t==="Entrada"],["Postres",d=>d.t==="Postre"],["Bebidas",d=>d.t==="Bebida"],["Bases de cocina",esBase],["Guarniciones y verduras",d=>(d.t==="Guarnición"||d.t==="Verduras")&&!esBase(d)]];
+const esBase=d=>!!d.base,SECC_BASE=["Fondos","Salsas","Masas","Cremas y dulces"],SECC_NOMBRE={Fondos:"Fondos y preparaciones"};
+// Cuánto sale de una base: «1.5 L», «16 tortillas»
+function cuantoSale(r,n){const q=r.q*n;if(r.u==="ml"||r.u==="g"){const g=q>=1000,v=g?q/1000:q;return +v.toFixed(g?2:0)+" "+(g?(r.u==="ml"?"L":"kg"):r.u)}
+  const v=Math.round(q*2)/2,txt=v%1?(v>1?Math.floor(v)+"½":"½"):String(v);return txt+" "+(v>1&&r.pl?r.pl:r.u)}
+const baseDe=t=>{const k=norm(t||"");return k?BASE.RECETAS.find(d=>d.rinde&&norm(d.n)===k):null};
+const unidadPers=n=>baseDe(actual.titulo)?(n===1?"porción":"porciones"):(n===1?"persona":"personas");
+const GRUPOS=[["Platos fuertes",d=>d.t==="Plato fuerte"],["Sopas",d=>d.t==="Sopa"],["Entradas",d=>d.t==="Entrada"],["Postres",d=>d.t==="Postre"],["Bebidas",d=>d.t==="Bebida"],["Bases de cocina",esBase],["Guarniciones y verduras",d=>(d.t==="Guarnición"||d.t==="Verduras")&&d.base!=="Salsas"]];
 const GR_CON=[["","Todos"],["pollo","Pollo"],["res","Res"],["cerdo","Cerdo"],["pescado","Pescado"],["verduras","Verduras"],["huevo","Huevo y queso"]];
 function abrirGrupo(i){
   const [nombre,f]=GRUPOS[i],todas=BASE.RECETAS.filter(f).sort((a,b)=>a.n.localeCompare(b.n,"es"));
   let con="";
   const pintar=()=>{
     const arr=con?todas.filter(d=>(d.al||[]).includes(con)):todas;
-    $("grNota").textContent=nombre==="Bases de cocina"?"Por ahora son pocas: salsas, caramelo y crema batida.":arr.length+(arr.length===1?" receta":" recetas")+", en orden de la A a la Z.";
+    const bases=nombre==="Bases de cocina";
+    $("grNota").textContent=bases?arr.length+" preparaciones que sirven para otras recetas.":arr.length+(arr.length===1?" receta":" recetas")+", en orden de la A a la Z.";
     for(const b of $("grFil").children)b.setAttribute("aria-pressed",String(b.dataset.c===con));
-    const L=$("grLista");L.textContent="";for(const d of arr)L.append(filaRec(d.n,subRec(d),()=>abrirReceta(d)));
+    const L=$("grLista");L.textContent="";const fila=d=>L.append(filaRec(d.n,bases?(d.min?"≈ "+hoyMin(d.min):""):subRec(d),()=>abrirReceta(d)));
+    if(bases)for(const sec of SECC_BASE){L.append(hoyEl("h3","secc",SECC_NOMBRE[sec]||sec));arr.filter(d=>d.base===sec).forEach(fila)}else arr.forEach(fila);
   };
   const F=$("grFil");F.textContent="";
-  if(todas.length>12)for(const [k,t] of GR_CON){if(k&&!todas.some(d=>(d.al||[]).includes(k)))continue;const b=hoyEl("button",null,t);b.dataset.c=k;b.onclick=()=>{con=k;pintar()};F.append(b)}
+  if(todas.length>12&&nombre!=="Bases de cocina")for(const [k,t] of GR_CON){if(k&&!todas.some(d=>(d.al||[]).includes(k)))continue;const b=hoyEl("button",null,t);b.dataset.c=k;b.onclick=()=>{con=k;pintar()};F.append(b)}
   $("grTit").textContent=nombre;TIT.grupo=nombre;pintar();
   cerrarPaneles();$("grupoCard").hidden=false;ir("grupo");
 }
@@ -2100,7 +2112,7 @@ function cocinaPintar(){
   $("coNum").textContent=co.i===0?"Antes de empezar":"Paso "+co.i+" de "+n;
   if(ing){const p=actual.porciones||1;$("coTit").textContent="Junta los ingredientes";$("coTxt").textContent="";
     for(const li of $("necLista").children)L.append(li.cloneNode(true));
-    $("coNum").textContent+=" · para "+p+(p===1?" persona":" personas")}
+    $("coNum").textContent+=" · para "+p+" "+unidadPers(p)}
   else{const s=co.pasos[co.i-1],c=s.indexOf(": "),con=c>0&&c<=45;$("coTit").textContent=con?s.slice(0,c):"";$("coTxt").textContent=con?s.slice(c+2):s}
   L.hidden=!ing;$("coTxt").hidden=ing;$("coTit").hidden=!$("coTit").textContent;
   $("coIng").hidden=co.i===0;$("coIng").textContent=co.ver?"Volver al paso":"Ver ingredientes";
@@ -2117,7 +2129,7 @@ $("recGuardar").onclick=()=>$("btnGuardar").click();
 
 /* ---------- guía de siguiente paso y barra fija ---------- */
 function guia(){
-  $("bTot").textContent=$("tTot").textContent;$("bPor").textContent="por persona "+$("tPor").textContent;
+  $("bTot").textContent=$("tTot").textContent;$("bPor").textContent="por "+unidadPers(1)+" "+$("tPor").textContent;
   const con=actual.ingredientes.filter(r=>r.nombre.trim());const faltan=con.filter(r=>{const c=costo(r);return c===null||Number.isNaN(c)}).length;
   let txt,btn=null;
   document.body.classList.toggle("sining",!con.length);
@@ -2190,7 +2202,7 @@ function pintarRec(){
   $("recTit").textContent=actual.titulo||"Receta sin título";
   $("btnCocinar").hidden=!pasos;$("brCocinar").hidden=!pasos;$("pasosTit").hidden=!pasos;
   const g=$("recGuardar");g.hidden=!con;g.disabled=guardada;g.textContent=guardada?"✓ Está en Mis recetas":actual.id?"Guardar los cambios":"♡ Guardar en Mis recetas";
-  const n=actual.porciones||1;$("costoPara").textContent=con?"Para "+n+(n===1?" persona":" personas")+(actual.tipo==="degustación"?", porción de degustación":"")+". Precios aproximados.":"";
+  const n=actual.porciones||1;$("costoPara").textContent=con?"Para "+n+" "+unidadPers(n)+(actual.tipo==="degustación"?", porción de degustación":"")+". Precios aproximados.":"";
 }
 {const _g2=guia;guia=function(){_g2();pintarRec()}}
 

@@ -13,6 +13,10 @@ for(const p of [...X.PRECIOS_EXTRA,...Y.PRECIOS_EXTRA])if(!have.has(p[0].toLower
 for(const d of BASE.RECETAS)if(X.CONSEJOS[d.n])d.c=X.CONSEJOS[d.n];
 BASE.RECETAS.push(...X.RECETAS_LIBRO);
 const TR=require("./libro/tradicionales.js");Object.assign(BASE.LIBROS,TR.FUENTES);BASE.PRECIOS.push(...TR.PRECIOS);BASE.RECETAS.push(...TR.RECETAS.map(r=>({...r})));
+// Bases de cocina (libro/bases.js): van antes de revisar pasos y clasificación; las que ya existían solo se marcan
+const BA=require("./libro/bases.js");BASE.PRECIOS.push(...BA.PRECIOS);BASE.RECETAS.push(...BA.RECETAS.map(r=>({...r})));
+for(const [k,v] of Object.entries(BA.YA_ESTABAN)){const d=BASE.RECETAS.find(x=>x.n===k);if(!d)throw new Error("bases.js: no existe la receta «"+k+"»");d.base=v}
+for(const d of BA.RECETAS){if(!(d.s&&d.s.length)||(d.d||"").length<60)throw new Error("bases.js: revisar "+d.n);for(const p of d.s)if(!/^[^:]{2,45}: \S/.test(p))throw new Error("bases.js: paso sin «Título: detalle» en "+d.n+" → "+p.slice(0,50))}
 const PASOS=require("./libro/pasos.js");let sinP=[];for(const d of BASE.RECETAS){if(PASOS[d.n])d.s=PASOS[d.n];else if(!d.s)sinP.push(d.n)}log("sin pasos (propias/Bressanini):",sinP);const usados=new Set(BASE.RECETAS.map(d=>d.n));log("pasos sin receta:",Object.keys(PASOS).filter(k=>!usados.has(k)));
 // Vegetable Simple
 const tc=s=>s.split(" ").map((w,i)=>i&&["De","Y","Con","A","Al","La","El","En","Los","Las","Del","Au","Estilo"].includes(w)?w.toLowerCase():w).join(" ");
@@ -69,6 +73,7 @@ for(const d of BASE.RECETAS)d.i=d.i.map(([n,q,u])=>{const p=BASE.PRECIOS.find(p=
 {const lleva=require("./libro/lleva.js");for(const d of BASE.RECETAS){if(!d.niv)continue;d.ll=d.ll||lleva(d,PESO);if(!d.ll)throw new Error("Sin «Lleva» para "+d.n)}}
 // Consejos de Cocinología para todas las recetas
 for(const d of BASE.RECETAS){
+  if(d.t==="Base de cocina")continue; // las bases traen sus propios consejos; los de palabra clave no les quedan
   const text=d.n;const temas=[];
   for(const [re,k] of Y.TIPS_COCI_KEYS)if(re.test(text)&&!temas.includes(k))temas.push(k);
   const tips=[];for(const k of temas.slice(0,1))tips.push(Y.TIPS_COCI[k][0]);
