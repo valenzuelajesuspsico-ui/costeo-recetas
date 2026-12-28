@@ -31,7 +31,7 @@
   "Limón": 29,
   "Naranja": 16,
   "Manzana": 52,
-  "Fresa": 166,
+  "Fresa": 113,
   "Papaya": 40,
   "Pepino": 24,
   "Cebolla cambray": 11,
@@ -82,8 +82,12 @@
   "Aceite de oliva": 243,
   "Aceite vegetal": 44,
   "Harina de trigo": 19,
-  "Flor de jamaica": 120,
-  "Chocolate de mesa": 249
+  "Flor de jamaica": 189,
+  "Chocolate de mesa": 249,
+  "Elote": 8.7,
+  "Pera": 51,
+  "Pollo entero": 41,
+  "Brócoli": 57
  },
  "PRECIOS_TIENDA": {}
 }
